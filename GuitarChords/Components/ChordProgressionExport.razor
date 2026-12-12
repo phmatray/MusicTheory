@@ -209,14 +209,14 @@
     
     private async Task CopyToClipboard()
     {
-        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", _textFormat);
-        Snackbar.Add("Copied to clipboard!", Severity.Success);
+        if (await TryJsAsync("navigator.clipboard.writeText", _textFormat))
+            Snackbar.Add("Copied to clipboard!", Severity.Success);
     }
     
     private async Task CopyShareLink()
     {
-        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", _shareLink);
-        Snackbar.Add("Share link copied!", Severity.Success);
+        if (await TryJsAsync("navigator.clipboard.writeText", _shareLink))
+            Snackbar.Add("Share link copied!", Severity.Success);
     }
     
     private async Task DownloadChordPro()
@@ -224,34 +224,53 @@
         var fileName = $"{ProgressionName.Replace(" ", "_")}.cho";
         var bytes = Encoding.UTF8.GetBytes(_chordProFormat);
         var base64 = Convert.ToBase64String(bytes);
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, base64, "text/plain");
-        Snackbar.Add($"Downloaded {fileName}", Severity.Success);
+        if (await TryJsAsync("downloadFile", fileName, base64, "text/plain"))
+            Snackbar.Add($"Downloaded {fileName}", Severity.Success);
     }
     
     private async Task ShareViaEmail()
     {
         var subject = Uri.EscapeDataString($"Check out this chord progression: {ProgressionName}");
         var body = Uri.EscapeDataString($"I wanted to share this chord progression with you:\n\n{_textFormat}\n\nTempo: {Tempo} BPM\n\nView it here: {_shareLink}");
-        await JSRuntime.InvokeVoidAsync("window.open", $"mailto:?subject={subject}&body={body}");
+        await TryJsAsync("window.open", $"mailto:?subject={subject}&body={body}");
     }
     
     private async Task ShareViaTwitter()
     {
         var text = Uri.EscapeDataString($"Check out this chord progression: {_textFormat} 🎸\n{_shareLink}");
-        await JSRuntime.InvokeVoidAsync("window.open", $"https://twitter.com/intent/tweet?text={text}");
+        await TryJsAsync("window.open", $"https://twitter.com/intent/tweet?text={text}");
     }
     
     private async Task ShareViaFacebook()
     {
-        await JSRuntime.InvokeVoidAsync("window.open", $"https://www.facebook.com/sharer/sharer.php?u={Uri.EscapeDataString(_shareLink)}");
+        await TryJsAsync("window.open", $"https://www.facebook.com/sharer/sharer.php?u={Uri.EscapeDataString(_shareLink)}");
     }
     
     private async Task ShareViaWhatsApp()
     {
         var text = Uri.EscapeDataString($"Check out this chord progression: {_textFormat}\nTempo: {Tempo} BPM\n{_shareLink}");
-        await JSRuntime.InvokeVoidAsync("window.open", $"https://wa.me/?text={text}");
+        await TryJsAsync("window.open", $"https://wa.me/?text={text}");
     }
     
+    // The browser can refuse (clipboard permission, popup blocker) and, on Interactive Server,
+    // the circuit can be gone. Report the first; for the second there is no one left to tell.
+    private async Task<bool> TryJsAsync(string identifier, params object?[] args)
+    {
+        try
+        {
+            await JSRuntime.InvokeVoidAsync(identifier, args);
+            return true;
+        }
+        catch (JSException)
+        {
+            Snackbar.Add("The browser refused this action.", Severity.Error);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        return false;
+    }
+
     private void GeneratePDF()
     {
         // In a real app, this would generate a PDF server-side

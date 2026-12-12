@@ -4,6 +4,10 @@
     <!-- Not a package: the publish job runs `dotnet pack` over the whole solution. -->
     <IsPackable>false</IsPackable>
     <!-- No AOT, no trimming tuning: no wasm-tools workload needed on CI. -->
+    <!-- BL0016 guards against a lost Server circuit and prerendering. This standalone WebAssembly
+         app has neither, and a JS error here is a bug that should reach Blazor's error UI,
+         not be swallowed by a catch. -->
+    <NoWarn>$(NoWarn);BL0016</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

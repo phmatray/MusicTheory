@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "description": "Front-end libraries vendored into wwwroot/lib (ADR 0010). Refresh with: npm install --no-package-lock && npm run vendor. CI fails when wwwroot/lib no longer matches.",
+  "scripts": {
+    "vendor": "cp node_modules/abcjs/dist/abcjs-basic-min.js node_modules/abcjs/LICENSE.md wwwroot/lib/abcjs/"
+  },
+  "dependencies": {
+    "abcjs": "6.7.2"
+  }
+}

@@ -61,6 +61,22 @@ jobs:
     - name: Require 100% coverage
       run: python3 tools/coverage/check.py TestResults/*.xml
 
+  # ADR 0010: wwwroot/lib is vendored from the versions pinned in MusicTheory.Toolbox/package.json.
+  # A Renovate bump of that file fails here until the vendored copy is refreshed with it.
+  vendored:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: MusicTheory.Toolbox
+    steps:
+    - uses: actions/checkout@v7
+    - name: Re-vendor from package.json
+      run: npm install --no-package-lock && npm run vendor
+    - name: Require wwwroot/lib to match package.json
+      run: |
+        git status --porcelain -- wwwroot/lib
+        test -z "$(git status --porcelain -- wwwroot/lib)"
+
   publish:
     runs-on: ubuntu-latest
     needs: [build, coverage]

@@ -133,7 +133,9 @@ public class GuitarValueTests
 
     // ── MusicTheory.Guitar.Blazor ─────────────────────────────────────────────
 
-    private sealed class FakeModule(Exception? onDispose = null) : IJSObjectReference
+    // The fakes forward one IJSRuntime overload to the other: there is no JS to guard here.
+#pragma warning disable BL0016
+    private sealed class FakeModule(Exception? onDispose = null, Exception? onInvoke = null) : IJSObjectReference
     {
         public List<(string Identifier, object?[]? Args)> Calls { get; } = [];
         public bool Disposed { get; private set; }
@@ -141,7 +143,7 @@ public class GuitarValueTests
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
         {
             Calls.Add((identifier, args));
-            return ValueTask.FromResult(default(TValue)!);
+            return onInvoke is null ? ValueTask.FromResult(default(TValue)!) : ValueTask.FromException<TValue>(onInvoke);
         }
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) =>
@@ -168,6 +170,7 @@ public class GuitarValueTests
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) =>
             InvokeAsync<TValue>(identifier, args);
     }
+#pragma warning restore BL0016
 
     [Fact]
     public async Task ChordAudio_ImportsTheModuleOnce_AndPlaysMidi()
@@ -201,5 +204,22 @@ public class GuitarValueTests
         await audio.StopAsync();
         await Should.NotThrowAsync(async () => await audio.DisposeAsync());
         lost.Disposed.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task ChordAudio_PlayAndStopAfterALostCircuit_DoNothing()
+    {
+        var lost = new FakeModule(onInvoke: new JSDisconnectedException("gone"));
+        var audio = new ChordAudio(new FakeRuntime(lost));
+        await Should.NotThrowAsync(async () => await audio.PlayAsync([60, 64, 67]));
+        await Should.NotThrowAsync(async () => await audio.StopAsync());
+        lost.Calls.Select(c => c.Identifier).ShouldBe(["playVoicing", "stop"]);
+    }
+
+    [Fact]
+    public async Task ChordAudio_OtherJsErrors_StillSurface()
+    {
+        var broken = new FakeModule(onInvoke: new JSException("boom"));
+        await Should.ThrowAsync<JSException>(async () => await new ChordAudio(new FakeRuntime(broken)).StopAsync());
     }
 }

@@ -2,6 +2,10 @@
 
   <PropertyGroup>
     <!-- Optional Blazor add-on: chord playback (chord-audio.js static web asset + a small interop wrapper). No MudBlazor. -->
+    <!-- ADR 0001: a published library targets net10.0;net11.0, declared in its csproj.
+         The empty TargetFramework clears the net11.0 inherited from Directory.Build.props. -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <PackageId>MusicTheory.Guitar.Blazor</PackageId>
     <Product>MusicTheory.Guitar.Blazor</Product>
     <Description>Blazor add-on for MusicTheory.Guitar: light chord playback (plucked-string Web Audio, no WASM) for guitar voicings or any MIDI notes.</Description>

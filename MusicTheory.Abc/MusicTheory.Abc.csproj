@@ -2,6 +2,10 @@
 
   <PropertyGroup>
     <!-- ABC notation: single-voice tunes. -->
+    <!-- ADR 0001: a published library targets net10.0;net11.0, declared in its csproj.
+         The empty TargetFramework clears the net11.0 inherited from Directory.Build.props. -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <PackageId>MusicTheory.Abc</PackageId>
     <Product>MusicTheory.Abc</Product>
     <Description>ABC notation for MusicTheory: reads single-voice ABC tunes into spelled notes, durations and measures.</Description>

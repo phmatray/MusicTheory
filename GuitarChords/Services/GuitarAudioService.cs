@@ -42,19 +42,19 @@ public class GuitarAudioService : IAsyncDisposable
     public async Task PlayChordAsync(GuitarChord chord)
     {
         await EnsureInitializedAsync();
-        await _jsRuntime.InvokeVoidAsync("GuitarAudio.playChord", chord.FretPositions);
+        await TryInvokeAsync("GuitarAudio.playChord", chord.FretPositions);
     }
 
     public async Task PlayChordAsync(int[] fretPositions)
     {
         await EnsureInitializedAsync();
-        await _jsRuntime.InvokeVoidAsync("GuitarAudio.playChord", fretPositions);
+        await TryInvokeAsync("GuitarAudio.playChord", fretPositions);
     }
 
     public async Task PlayNoteAsync(int stringIndex, int fret)
     {
         await EnsureInitializedAsync();
-        await _jsRuntime.InvokeVoidAsync("GuitarAudio.playNote", stringIndex, fret);
+        await TryInvokeAsync("GuitarAudio.playNote", stringIndex, fret);
     }
 
     public async Task StopAllAsync()
@@ -62,7 +62,7 @@ public class GuitarAudioService : IAsyncDisposable
         if (!_isInitialized)
             return;
 
-        await _jsRuntime.InvokeVoidAsync("GuitarAudio.stopAll");
+        await TryInvokeAsync("GuitarAudio.stopAll");
     }
 
     public async Task SetPluckStrengthAsync(float strength)
@@ -70,7 +70,7 @@ public class GuitarAudioService : IAsyncDisposable
         if (!_isInitialized)
             return;
 
-        await _jsRuntime.InvokeVoidAsync("GuitarAudio.setPluckStrength", strength);
+        await TryInvokeAsync("GuitarAudio.setPluckStrength", strength);
     }
 
     public async Task SetStringDampingAsync(float damping)
@@ -78,7 +78,7 @@ public class GuitarAudioService : IAsyncDisposable
         if (!_isInitialized)
             return;
 
-        await _jsRuntime.InvokeVoidAsync("GuitarAudio.setStringDamping", damping);
+        await TryInvokeAsync("GuitarAudio.setStringDamping", damping);
     }
 
     public async Task<AudioState> GetStateAsync()
@@ -99,6 +99,19 @@ public class GuitarAudioService : IAsyncDisposable
                 IsInitialized = false,
                 ContextState = "error"
             };
+        }
+    }
+
+    // Interactive Server: the circuit can drop between a click and the call. With no browser
+    // left there is nothing to play or stop, so the call does nothing.
+    private async Task TryInvokeAsync(string identifier, params object?[] args)
+    {
+        try
+        {
+            await _jsRuntime.InvokeVoidAsync(identifier, args);
+        }
+        catch (JSDisconnectedException)
+        {
         }
     }
 

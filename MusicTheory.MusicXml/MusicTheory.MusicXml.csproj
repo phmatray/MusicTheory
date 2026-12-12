@@ -2,6 +2,10 @@
 
   <PropertyGroup>
     <!-- MusicXml chord sheets: parse and round-trip. -->
+    <!-- ADR 0001: a published library targets net10.0;net11.0, declared in its csproj.
+         The empty TargetFramework clears the net11.0 inherited from Directory.Build.props. -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <PackageId>MusicTheory.MusicXml</PackageId>
     <Product>MusicTheory.MusicXml</Product>
     <Description>MusicXML for MusicTheory: writes measures, key, meter and title as partwise MusicXML 4.0 with System.Xml.Linq.</Description>

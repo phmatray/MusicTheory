@@ -1,13 +1,15 @@
 <Project>
 
   <PropertyGroup>
-    <!-- Default TFM for every project in the repo.
-         net11.0 only since 2.0 (net9.0 is out of support, net10.0 dropped with the 2.0 break). -->
+    <!-- Default TFM for every product (apps, tests, tools). Published libraries override it
+         with net10.0;net11.0 in their own csproj (ADR 0001). -->
     <TargetFramework>net11.0</TargetFramework>
 
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
+    <!-- ADR 0020: every project treats warnings as errors. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
     <!-- One version for every package, bumped by the release-please PR (see release-please-config.json). -->
     <Version>3.0.0</Version> <!-- x-release-please-version -->
