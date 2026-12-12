@@ -124,7 +124,7 @@ public sealed record ChordSymbol(Note Root, ChordType Type, Note? Bass = null, I
         TryParse(text, options, out var symbol) ? symbol : throw new FormatException($"Not a chord symbol: '{text}'.");
 
     /// <summary>
-    /// Tries to parse a chord symbol; see <see cref="Parse"/>. Returns false (never throws) for
+    /// Tries to parse a chord symbol; see <see cref="Parse(string)"/>. Returns false (never throws) for
     /// <c>N.C.</c>, <c>%</c>, empty strings and other non-chords.
     /// </summary>
     public static bool TryParse(string? text, [NotNullWhen(true)] out ChordSymbol? symbol) =>

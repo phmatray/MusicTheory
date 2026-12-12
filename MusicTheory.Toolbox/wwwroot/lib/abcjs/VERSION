@@ -1,3 +1,4 @@
-abcjs 6.7.2 (npm, MIT), dist/abcjs-basic-min.js, published 2026-10-16.
+abcjs (npm, MIT), dist/abcjs-basic-min.js. The version is pinned in MusicTheory.Toolbox/package.json.
 Not modified. Only used to draw staves: no audio synth, so the soundfont URLs inside are never requested.
-Update: npm pack abcjs@<version>, copy dist/abcjs-basic-min.js and LICENSE.md here, edit this file.
+Update: bump package.json, then npm install --no-package-lock && npm run vendor in MusicTheory.Toolbox.
+CI checks that these files match the pinned version.

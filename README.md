@@ -16,6 +16,7 @@
 - [Tech Stack](#tech-stack)
 - [🗺️ Roadmap](#️-roadmap)
 - [📖 Documentation](#-documentation)
+- [🤝 Contributing](#-contributing)
 - [📄 License](#-license)
 
 <!-- portfolio-toc:end -->
@@ -205,6 +206,23 @@ The site at <https://phmatray.github.io/MusicTheory/> is built from `docs/` and 
 [pitch-class sets](docs/pitch-class-sets.md), [instruments](docs/instruments.md),
 [chord sheets and ABC](docs/chord-sheets-and-abc.md), [MIDI and MusicXML](docs/midi-and-musicxml.md) and
 [ear training](docs/ear-training.md).
+
+## 🤝 Contributing
+
+Contributions are welcome. Open an [issue](https://github.com/phmatray/MusicTheory/issues) for anything
+bigger than a small fix, then a pull request to `dev`; the general rules are in the
+[contributing guide](https://github.com/phmatray/.github/blob/dev/CONTRIBUTING.md).
+
+- `dotnet build` and `dotnet test` pass. CI builds on Linux, Windows and macOS, and every project treats
+  warnings as errors.
+- The seven packages stay at 100% of lines and branches. Prefer deleting an unreachable branch to testing
+  around it.
+- Values are built by interval from a root, never by semitone arithmetic. When music21 can check a
+  result, add it to `tools/reference/generate.py` and regenerate the tables.
+- Doc samples state their expected output as a trailing `// comment` on each `Console.WriteLine`;
+  `MusicTheory.DocTests` checks it.
+- Pull request titles follow Conventional Commits: release-please builds the changelog from them.
+- The repository's standing decisions are recorded in [`docs/adr`](docs/adr).
 
 ## 📄 License
 

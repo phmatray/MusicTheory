@@ -1,8 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Lib publiee sur NuGet : net11.0 uniquement. TargetFramework vient de la
-         Directory.Build.props a la racine du depot. -->
+    <!-- ADR 0001: a published library targets net10.0;net11.0, declared in its csproj.
+         The empty TargetFramework clears the net11.0 inherited from Directory.Build.props. -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
 
     <!-- Package Information -->
     <PackageId>MusicTheory</PackageId>

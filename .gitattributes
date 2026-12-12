@@ -1,0 +1,3 @@
+# ADR 0030. Line endings do not depend on each contributor's Git settings.
+# Fixtures that must keep CRLF opt out in their own .gitattributes.
+* text=auto eol=lf

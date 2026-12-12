@@ -25,3 +25,6 @@ _site/
 # agent worktrees
 .claude/worktrees/
 .worktrees/
+
+# local-ci (ADR 0038): act secrets, never committed
+.secrets
