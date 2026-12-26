@@ -5,6 +5,6 @@
     "vendor": "cp node_modules/abcjs/dist/abcjs-basic-min.js node_modules/abcjs/LICENSE.md wwwroot/lib/abcjs/"
   },
   "dependencies": {
-    "abcjs": "6.7.2"
+    "abcjs": "6.7.3"
   }
 }
